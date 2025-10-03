@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <title>저녁 메뉴 추천</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Jua&display=swap');
+    body {
+      font-family: 'Jua', sans-serif;
+      text-align: center;
+      background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    h1 {
+      color: #333;
+      font-size: 3rem;
+      margin-bottom: 10px;
+    }
+    p {
+      color: #444;
+      font-size: 1.2rem;
+      margin-bottom: 20px;
+    }
+    .button-container {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+      max-width: 800px;
+    }
+    button {
+      background: #fff;
+      border: 2px solid #ff7043;
+      color: #ff7043;
+      padding: 12px 25px;
+      font-size: 18px;
+      border-radius: 25px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    button:hover {
+      background: #ff7043;
+      color: #fff;
+      transform: scale(1.05);
+    }
+    #result {
+      margin-top: 20px;
+      font-size: 2rem;
+      font-weight: bold;
+      color: #d84315;
+      background: #fff;
+      padding: 20px 40px;
+      border-radius: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      display: inline-block;
+      animation: fadeIn 0.6s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <h1>🍽️ 오늘 저녁 뭐 먹지?</h1>
+  <p>원하는 카테고리를 선택하세요</p>
+
+  <div class="button-container">
+    <button onclick="pickMenu('한식')">한식</button>
+    <button onclick="pickMenu('양식')">양식</button>
+    <button onclick="pickMenu('중식')">중식</button>
+    <button onclick="pickMenu('일식')">일식</button>
+    <button onclick="pickMenu('아무거나')">아무거나</button>
+    <button onclick="pickMenu('곱빼기')">곱빼기</button>
+    <button onclick="pickMenu('음료')">음료</button>
+  </div>
+
+  <div id="result">🍴 메뉴를 골라주세요!</div>
+
+  <script>
+    // ✅ 한식 (100여 개)
+    const koreanCuisine = [
+      '국밥','백반','쌈밥','한정식','갈비찜','불고기','제육볶음','찜닭','삼계탕','오징어찌개',
+      '짜장밥','김치찌개','부대찌개','떡볶이','순두부찌개','콩나물국밥','감자탕','갈비탕','육개장','닭갈비',
+      '보쌈','족발','냉면','비빔밥','돌솥비빔밥','칼국수','수제비','동태찌개','추어탕','아구찜',
+      '해물파전','김밥','떡국','만두국','곰탕','설렁탕','닭죽','죽순밥','버섯전골','샤브샤브',
+      '코다리조림','생선구이','조기찌개','멸치볶음','무생채','잡채','김치전','육전','돼지갈비','돼지불백',
+      '낙지볶음','쭈꾸미볶음','골뱅이무침','동그랑땡','계란말이','계란찜','연포탕','홍합탕','조개탕','매운탕',
+      '도토리묵','청국장','된장찌개','고등어조림','갈치조림','장어구이','매운닭발','닭똥집볶음','순대국','돼지국밥',
+      '콩비지찌개','시래기국','나박김치','깍두기','백김치','비지찌개','고사리나물','고구마순볶음','도라지무침','애호박볶음',
+      '미역국','굴국밥','생선조림','북엇국','계란국','동치미','굴비구이','간장게장','양념게장','연어덮밥',
+      '회무침','막국수','콩국수','쌀국수','김치볶음밥','참치김밥','충무김밥','뼈해장국','감자조림','버섯볶음'
+    ];
+
+    // ✅ 양식 (100여 개)
+    const westernCuisine = [
+      '피자','파스타','햄버거','치킨','스테이크','샐러드','오믈렛','토스트','샌드위치','리조또',
+      '핫도그','프렌치프라이','타코','라자냐','치즈버거','비프스튜','스프','브라우니','치즈케이크','팬케이크',
+      '와플','크로와상','바게트','피쉬앤칩스','랍스터','스파게티','까르보나라','알리오올리오','봉골레파스타','가지라자냐',
+      '수프','클램차우더','부라타샐러드','카프레제샐러드','콜슬로','버팔로윙','바베큐립','그라탕','퀘사디아','엔칠라다',
+      '부리또','브리치즈','포카치아','치킨너겟','미트볼','소시지플래터','치킨텐더','허니버터브레드','갈릭브레드','머핀',
+      '도넛','프레첼','애플파이','타르트','스콘','슈니첼','로스트치킨','비프웰링턴','라따뚜이','무스',
+      '푸딩','크림브륄레','에끌레어','마카롱','초콜릿케이크','초콜릿무스','티라미수','가토쇼콜라','레몬파이','베이글',
+      '포테이토샐러드','시저샐러드','프렌치토스트','미네스트로네','토마토스프','피칸파이','치킨파이','콘샐러드','버섯스프','포터하우스스테이크',
+      '립아이','안심스테이크','채끝스테이크','뉴욕스트립','차우멘','알프레도파스타','머쉬룸수프','치킨파르마','페투치네','까넬로니'
+    ];
+
+    // ✅ 중식 (100여 개)
+    const chineseCuisine = [
+      '짜장면','짬뽕','탕수육','마라탕','잡채밥','군만두','볶음밥','마파두부',
+      '꿔바로우','깐풍기','양꼬치','고추잡채','딤섬','훠궈','홍샤오로우','멘보샤','마라샹궈','계란볶음밥','완탕','우육면',
+      '중국식탕수육','꽁바오지딩','어향가지','동파육','짜사이','샤오롱바오','찹쌀탕수육','북경오리','난자완스','라조기',
+      '쇠고기탕면','삼선짬뽕','팔보채','양장피','소룡포','샤브샤브중국식','어묵탕','마라향궈','샤차면','탄탄면',
+      '우육탕','중국식볶음우동','중국식샐러드','차오펀','쭈꾸미볶음중식','꿔바로우고추','마라샤브샤브','사천식볶음','중국식볶음닭','홍유소스면',
+      '지삼쓰','송이볶음','토마토계란볶음','샤오미엔','두부피볶음','청경채볶음','마라새우','동치미중식','중국식전병','딴딴멘',
+      '유산슬','새우완탕','삼겹살꿔바로우','라조육','중국식고추잡채','사천탕수육','고량주안주','찹쌀만두','춘권','광동식볶음밥',
+      '호떡중국식','중국식낙지볶음','마라새우볶음','훠궈마라','꿔바로우해물','탕수생선','사천식어묵볶음','깐쇼새우','삼선볶음밥','청초두부'
+    ];
+
+    // ✅ 일식 (100여 개)
+    const japaneseCuisine = [
+      '초밥','돈카츠','라멘','우동','덮밥','오야코동','회덮밥','미소된장국',
+      '가라아게','규동','타코야끼','오코노미야끼','가츠동','텐동','사시미','소바','야끼소바','샤브샤브','오뎅',
+      '나베','스키야키','카레라이스','참치덮밥','연어사시미','가츠산도','교자','유부초밥','야키토리','치라시스시',
+      '에비텐동','규카츠','아나고덮밥','히츠마부시','스시롤','후라이드새우','가이센동','스시세트','니쿠우동','츠케멘',
+      '소유라멘','미소라멘','시오라멘','톤코츠라멘','규동라멘','가츠나베','샤케동','참치마요덮밥','카라아게라멘','야채덮밥',
+      '카이센라멘','텐푸라','가마아게우동','야키소바빵','메론빵','팥빙수일본','모찌','다이후쿠','마차아이스크림','호박튀김',
+      '모찌도넛','마차롤케이크','일본풍샐러드','돈부리','에비후라이','메밀국수','하야시라이스','규스지니코미','스시버거','도라야끼',
+      '사케나베','미즈타키','오차즈케','교카이동','카라이멘','오니기리','무사시스시','스시플래터','스시피자','니기리스시'
+    ];
+
+    // ✅ 음료 (50여 개)
+    const drinks = [
+      '콜라','사이다','환타','스프라이트','제로콜라','레몬에이드','자몽에이드','청포도에이드','체리에이드','딸기라떼',
+      '초코라떼','녹차라떼','고구마라떼','카페라떼','아메리카노','에스프레소','카푸치노','카라멜마끼아또','바닐라라떼','콜드브루',
+      '핫초코','홍차','밀크티','버블티','그린티','루이보스티','레몬티','자몽티','유자차','쌍화차',
+      '식혜','수정과','율무차','보리차','옥수수수염차','녹차','홍차아이스티','망고주스','바나나주스','딸기주스',
+      '포도주스','사과주스','토마토주스','키위주스','수박주스','코코넛워터','스무디','요거트스무디','딸기스무디','망고스무디'
+    ];
+
+    const Country = [koreanCuisine, westernCuisine, chineseCuisine, japaneseCuisine];
+
+    function getRandomItem(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickMenu(type) {
+      let result = "";
+      if (type === "한식") {
+        result = getRandomItem(koreanCuisine);
+      } else if (type === "양식") {
+        result = getRandomItem(westernCuisine);
+      } else if (type === "중식") {
+        result = getRandomItem(chineseCuisine);
+      } else if (type === "일식") {
+        result = getRandomItem(japaneseCuisine);
+      } else if (type === "아무거나") {
+        const randomCountry = getRandomItem(Country);
+        result = getRandomItem(randomCountry);
+      } else if (type === "곱빼기") {
+        let menu1 = "", menu2 = "";
+        const randomCountry1 = getRandomItem(Country);
+        menu1 = getRandomItem(randomCountry1);
+        do {
+          const randomCountry2 = getRandomItem(Country);
+          menu2 = getRandomItem(randomCountry2);
+        } while (menu1 === menu2);
+        result = menu1 + " + " + menu2;
+      } else if (type === "음료") {
+        result = getRandomItem(drinks);
+      }
+      document.getElementById("result").innerText = "오늘의 추천 👉 " + result;
+    }
+  </script>
+</body>
+</html>
